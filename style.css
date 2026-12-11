@@ -600,3 +600,5 @@ body.reading .sitefoot { display: none; }
 .night .notice b { color: #ffe3a3; }
 .night .notice .fb, .night .quotanote a { color: #ffd98a; }
 .night .quotanote { color: #e9e6ff; }
+.picknote { max-width: 620px; margin: 4px auto 6px; padding: 8px 14px; border-radius: 14px; background: rgba(255,255,255,.75); color: #3d3355; font-size: 15px; line-height: 1.55; text-align: center; word-break: keep-all; }
+.night .picknote { background: rgba(255,255,255,.06); color: #e9e6ff; }

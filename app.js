@@ -1038,6 +1038,7 @@ function initShelf() {
 function markChips(sel, on) { document.querySelectorAll(`${sel} .chip`).forEach(c => c.classList.toggle("on", c === on)); }
 function setShelfList(show) {
   ["books", "shelfInfo"].forEach(id => ($(id).hidden = !show));
+  if (!show) $("pickNote").hidden = true;
   document.querySelector("#shelf .filters").hidden = !show; document.querySelector(".shelfTabs").hidden = !show;
   $("bookView").hidden = show;
 }
@@ -1066,6 +1067,7 @@ async function loadShelf(append) {
     }
   }
   $("shelfInfo").textContent = total ? `책 ${total}권` : "";
+  $("pickNote").hidden = shelf.src !== "pick";
   if (!total) box.append(el("p", "empty", shelf.src === "mine" ? "아직 내 책이 없어요. '동화 만들기'에서 한 권 만들어 볼까? 📖" : "찾는 책이 없어요."));
   items.forEach(r => {
     const c = el("button", "bookcard " + (AGE_CLS[r.age] || "a35"));
