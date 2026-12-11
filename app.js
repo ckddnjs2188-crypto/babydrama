@@ -801,7 +801,11 @@ async function finish() {
   const left = makeLeft();
   const done = $("stepDone"); done.innerHTML = "";
   const quiet = night || isEvening() || !!ctx.goodnight;   // 저녁(7시~)이거나 '잘 자' 쪽을 읽었으면 색종이·"짜잔" 없이 (C-1-08)
-  const again = el("button", night ? "linkbtn" : "fun purple", night ? "또 만들래" : "또 만들래!"); again.addEventListener("click", () => openPicker());
+  // 5편을 다 만들었으면 '또 만들래' 대신 '책방에서 읽기' (2026-12-12 사용자 결정)
+  const again = left > 0
+    ? el("button", night ? "linkbtn" : "fun purple", night ? "또 만들래" : "또 만들래!")
+    : el("button", night ? "linkbtn" : "fun purple", "책방에서 읽기");
+  again.addEventListener("click", () => left > 0 ? openPicker() : showView("shelf"));
   if (night) {
     // 밤: '화면 끄고 잘 자기' 하나만 크게. 다른 길은 작은 글씨로, 올리기·내려받기는 접은 책 안에 (C-1-02)
     const card = el("section", "nightcard");
@@ -820,7 +824,7 @@ async function finish() {
     const links = el("div", "donelinks");
     const other = el("button", "linkbtn", "다른 나이로"); other.addEventListener("click", () => showStep(1));
     const shelf = el("button", "linkbtn", "책방에 가 볼래"); shelf.addEventListener("click", () => showView("shelf"));
-    links.append(other, shelf);
+    if (left > 0) links.append(other, shelf);   // 다 만들었으면 큰 버튼이 이미 책방으로 간다
     btns.append(again, links);
     // 순서: 표지 → 부모용 해설 → 버튼 → 접은 전체 글 (C-1-08)
     const fold = book.querySelector(".pagesfold");
