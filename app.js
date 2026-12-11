@@ -5,6 +5,7 @@ const DEV = CONFIG.mode === "dev";   // 공개용(static)에는 서버 API가 �
 const CONTACT = "kkokcalc@gmail.com";   // 문의 메일 주소 (공개 전에 운영자가 정해서 적기, 비어 있으면 바닥글의 '문의'를 숨김)
 const HKEY = "fairytale-history-v1";
 const MYKEY = "fairytale-mybooks-v1";
+const MINE_MAX = 5;   // 내 책은 5권까지 (2026-12-12 사용자 결정). 꽉 차면 몰래 지우지 않고 고르게 한다
 const AGE_LABEL = { "0-2": "아기 첫 이야기 · 0~2살", "3-5": "유아 동화 · 3~5살", "6-8": "어린이 동화 · 6~8살" };
 const AGE_CLS = { "0-2": "a02", "3-5": "a35", "6-8": "a68" };
 const END_LABEL = { happy: "해피엔딩", lesson: "아쉬운 엔딩", meaning: "마음 깊은 엔딩", comfort: "포근한 엔딩" };
@@ -766,8 +767,8 @@ async function finish() {
   rec.pic = kitPic(story.kit);
   saveJSON(HKEY, engine.history);
   const mine = loadJSON(MYKEY, []);
-  mine.unshift({ ...rec, id: "mine:" + Date.now() });
-  saveJSON(MYKEY, mine.slice(0, 60));
+  const full = mine.length >= MINE_MAX;
+  if (!full) { mine.unshift({ ...rec, id: "mine:" + Date.now() }); saveJSON(MYKEY, mine); }
   const done = $("stepDone"); done.innerHTML = "";
   const quiet = night || isEvening() || !!ctx.goodnight;   // 저녁(7시~)이거나 '잘 자' 쪽을 읽었으면 색종이·"짜잔" 없이 (C-1-08)
   const again = el("button", night ? "linkbtn" : "fun purple", night ? "또 만들래" : "또 만들래!"); again.addEventListener("click", () => openPicker());
@@ -779,10 +780,12 @@ async function finish() {
     card.append(off, el("p", "hint", "가만히 두면 1분 반 뒤에 화면이 저절로 어두워져요."));
     const fold = el("details", "bookfold");
     fold.append(el("summary", "", `오늘 읽은 책 다시 보기 (${rec.pages.length}쪽)`), renderBook(rec, true));
-    if (DEV) fold.append(shareBox(rec));
+    if (DEV && !full) fold.append(shareBox(rec));
     fold.append(grownCorner(rec));
     const links = el("div", "donelinks nightlinks"); links.append(again);
-    done.append(card, links, fold);
+    done.append(card, links);
+    if (full) done.append(shelfFullBox(rec));
+    done.append(fold);
   } else {
     const book = renderBook(rec, true, { quiet, foldPages: true });
     const btns = el("div", "donebtns");
@@ -795,11 +798,35 @@ async function finish() {
     const fold = book.querySelector(".pagesfold");
     book.insertBefore(btns, fold);
     done.append(book);
-    if (DEV) done.append(shareBox(rec));   // 공개용(static)엔 올릴 서버가 없다
+    if (full) done.append(shelfFullBox(rec));
+    else if (DEV) done.append(shareBox(rec));   // 공개용(static)엔 올릴 서버가 없다
     done.append(grownCorner(rec));
   }
   showStep(4);
   if (night) armSleep(); else if (!quiet) confetti();
+}
+
+// 내 책이 꽉 찼을 때: 한 권을 빼고 담거나, 이번 책은 담지 않기 (어른이 고른다)
+function shelfFullBox(rec) {
+  const box = el("section", "share shelffull");
+  box.append(el("p", "who", "어른이 정해 주세요"));
+  box.append(el("h3", "", `내 책장이 꽉 찼어요 (${MINE_MAX}권)`));
+  box.append(el("p", "", `내 책은 ${MINE_MAX}권까지 담을 수 있어요. 이 책을 담으려면 한 권을 빼 주세요. 뺀 책은 다시 볼 수 없어요.`));
+  const row = el("div", "sharebtns fulllist");
+  const finishWith = (msg) => box.replaceChildren(el("p", "done", msg));
+  loadJSON(MYKEY, []).forEach(b => {
+    const btn = el("button", "fun", `'${b.title}' 빼고 이 책 담기`);
+    btn.addEventListener("click", () => {
+      const mine = loadJSON(MYKEY, []).filter(x => x.id !== b.id);
+      mine.unshift({ ...rec, id: "mine:" + Date.now() }); saveJSON(MYKEY, mine.slice(0, MINE_MAX));
+      finishWith(applyJosa(`'${b.title}'{은/는} 빼고, 이 책을 내 책에 담았어요.`));
+    });
+    row.append(btn);
+  });
+  const no = el("button", "linkbtn", "이번 책은 담지 않을래요");
+  no.addEventListener("click", () => finishWith("이번 책은 담지 않았어요. 내 책은 그대로예요."));
+  box.append(row, no);
+  return box;
 }
 
 // ---------- 모두의 책에 올리기: 어른이 고르고, 올릴 때는 이름을 바꾼다 ----------
@@ -1014,7 +1041,7 @@ async function loadShelf(append) {
       $("more").hidden = true; return;
     }
   }
-  $("shelfInfo").textContent = total ? `책 ${total}권` : "";
+  $("shelfInfo").textContent = shelf.src === "mine" ? `내 책 ${loadJSON(MYKEY, []).length}/${MINE_MAX}권` : (total ? `책 ${total}권` : "");
   if (!total) box.append(el("p", "empty", shelf.src === "mine" ? "아직 내 책이 없어요. '동화 만들기'에서 한 권 만들어 볼까? 📖" : "찾는 책이 없어요."));
   items.forEach(r => {
     const c = el("button", "bookcard " + (AGE_CLS[r.age] || "a35"));
@@ -1034,6 +1061,14 @@ async function openBook(r) {
   const v = $("bookView"); v.innerHTML = "";
   const back = el("button", "back", "◀ 책방으로"); back.addEventListener("click", () => { stopSpeaking(); openShelf(); });
   v.append(back, renderBook(rec, false), grownCorner(rec));
+  if (String(rec.id || "").startsWith("mine:")) {
+    const del = el("button", "linkbtn", "내 책장에서 빼기");
+    del.addEventListener("click", () => {
+      if (!confirm(applyJosa(`'${rec.title}'{을/를} 내 책장에서 뺄까요? 뺀 책은 다시 볼 수 없어요.`))) return;
+      saveJSON(MYKEY, loadJSON(MYKEY, []).filter(x => x.id !== rec.id)); stopSpeaking(); openShelf();
+    });
+    v.append(del);
+  }
   window.scrollTo({ top: 0 });
 }
 
