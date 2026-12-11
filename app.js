@@ -460,7 +460,9 @@ function showStep(n) {
 async function init() {
   lib = await (await fetch(CONFIG.library, { cache: DEV ? "no-store" : "default" })).json();
   if (!DEV) {
-    document.querySelector('.shelfTabs [data-src="all"]')?.remove();   // 모두의 책: 공개 여부 미정 → 공개용에선 숨김
+    // 모두의 책: 공개 여부 미정 → 공개용에선 대신 '추천 동화'(미리 만든 나이별 30편, 2026-12-12)
+    const allTab = document.querySelector('.shelfTabs [data-src="all"]');
+    if (allTab) { allTab.dataset.src = "pick"; allTab.textContent = "추천 동화"; }
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   engine = new StoryEngine(lib, loadJSON(HKEY, emptyHistory()));
@@ -543,8 +545,8 @@ function drawNotice() {
     box.append(el("p", "", "읽어 보시고 좋았던 점, 아쉬운 점을 메일로 편하게 알려 주세요. 하나하나 읽고 고칠게요."));
   } else {
     box.append(el("b", "", `${MAKE_MAX}편을 모두 만들었어요. 고마워요!`));
-    box.append(el("p", "", "만든 동화는 책방에서 언제든 다시 읽을 수 있어요. 써 보신 느낌을 메일로 알려 주시면 큰 힘이 돼요."));
-    const sh = el("button", "fun", "책방에서 다시 읽기"); sh.addEventListener("click", () => showView("shelf"));
+    box.append(el("p", "", "만든 동화와 추천 동화 90편은 책방에서 언제든 읽을 수 있어요. 써 보신 느낌을 메일로 알려 주시면 큰 힘이 돼요."));
+    const sh = el("button", "fun", "책방에서 읽기"); sh.addEventListener("click", () => showView("shelf"));
     box.append(sh);
   }
   if (CONTACT) box.append(mail());
@@ -836,7 +838,7 @@ async function finish() {
 function quotaNote(left) {
   const box = el("p", "quotanote");
   if (left === Infinity) { box.hidden = true; return box; }
-  box.append(left > 0 ? `앞으로 ${left}편 더 만들 수 있어요. ` : `${MAKE_MAX}편을 모두 만들었어요. 만든 동화는 책방에서 언제든 다시 읽을 수 있어요. `);
+  box.append(left > 0 ? `앞으로 ${left}편 더 만들 수 있어요. ` : `${MAKE_MAX}편을 모두 만들었어요. 만든 동화와 추천 동화는 책방에서 언제든 읽을 수 있어요. `);
   if (CONTACT) { const a = el("a", "", "의견 보내기"); a.href = FEEDBACK(); box.append(a); }
   return box;
 }
@@ -1021,7 +1023,12 @@ function renderPrompts(rec) {
 
 // ---------- 동화책방 ----------
 const shelf = { src: "mine", age: "", end: "", q: "", page: 1 };
+let featured = null;   // 공개판 추천 동화 (처음 열 때 한 번 받음)
 function initShelf() {
+  if (!DEV && !loadJSON(MYKEY, []).length) {   // 내 책이 아직 없으면 추천 동화부터 보여 준다
+    const pt = document.querySelector('.shelfTabs [data-src="pick"]');
+    if (pt) { shelf.src = "pick"; markChips(".shelfTabs", pt); }
+  }
   document.querySelectorAll(".shelfTabs .chip").forEach(b => b.addEventListener("click", () => { shelf.src = b.dataset.src; markChips(".shelfTabs", b); openShelf(); }));
   document.querySelectorAll("#ageFilter .chip").forEach(b => b.addEventListener("click", () => { shelf.age = b.dataset.age; markChips("#ageFilter", b); openShelf(); }));
   document.querySelectorAll("#endFilter .chip").forEach(b => b.addEventListener("click", () => { shelf.end = b.dataset.end; markChips("#endFilter", b); openShelf(); }));
@@ -1043,6 +1050,11 @@ async function loadShelf(append) {
     let mine = loadJSON(MYKEY, []);
     mine = mine.filter(r => (!shelf.age || r.age === shelf.age) && (!shelf.end || r.ending_type === shelf.end) && (!shelf.q || r.title.includes(shelf.q) || (r.hero || "").includes(shelf.q)));
     total = mine.length; items = mine.slice((shelf.page - 1) * 24, shelf.page * 24).map(r => ({ ...r, preview: (r.text || "").slice(0, 60), _full: r }));
+  } else if (shelf.src === "pick") {
+    if (!featured) { try { featured = await (await fetch(CONFIG.featured)).json(); } catch { featured = null; } }
+    if (!featured) { $("shelfInfo").textContent = "추천 동화를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; $("more").hidden = true; return; }
+    const list = featured.filter(r => (!shelf.age || r.age === shelf.age) && (!shelf.end || r.ending_type === shelf.end) && (!shelf.q || r.title.includes(shelf.q)));
+    total = list.length; items = list.slice((shelf.page - 1) * 24, shelf.page * 24).map(r => ({ ...r, _full: r }));
   } else {
     try {
       const qs = new URLSearchParams({ page: shelf.page, size: 24, ...(shelf.age && { age: shelf.age }), ...(shelf.end && { ending: shelf.end }), ...(shelf.q && { q: shelf.q }) });
