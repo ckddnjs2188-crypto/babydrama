@@ -1,7 +1,7 @@
 // 오프라인용 서비스 워커 — 공개용 묶음(mode: static)에서만 등록한다.
 // build_static.py 가 아래 두 값을 채운다.
-const VERSION = "e73a392b38";
-const FILES = ["./", "style.css", "app.js", "engine.js", "manifest.webmanifest", "privacy.html", "terms.html", "legal.css", "icons/icon-192.png", "icons/icon-512.png", "icons/share-card.png", "fonts/jua.woff2", "fonts/gowun-dodum.woff2", "fonts/gowun-batang.woff2", "fonts/gowun-batang-bold.woff2", "fonts/OFL.txt", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "config.js", "data/library.6c95980893.json", "data/featured.91d78e45a8.json"];
+const VERSION = "1bc92c968d";
+const FILES = ["./", "style.css", "app.js", "engine.js", "manifest.webmanifest", "privacy.html", "terms.html", "legal.css", "icons/icon-192.png", "icons/icon-512.png", "icons/share-card.png", "fonts/jua.woff2", "fonts/gowun-dodum.woff2", "fonts/gowun-batang.woff2", "fonts/gowun-batang-bold.woff2", "fonts/OFL.txt", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "config.js", "data/library.6c95980893.json", "data/featured.5ac6d77b3a.json"];
 const CACHE = "donghwa-" + VERSION;
 
 self.addEventListener("install", (e) => {

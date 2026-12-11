@@ -602,3 +602,16 @@ body.reading .sitefoot { display: none; }
 .night .quotanote { color: #e9e6ff; }
 .picknote { max-width: 620px; margin: 4px auto 6px; padding: 8px 14px; border-radius: 14px; background: rgba(255,255,255,.75); color: #3d3355; font-size: 15px; line-height: 1.55; text-align: center; word-break: keep-all; }
 .night .picknote { background: rgba(255,255,255,.06); color: #e9e6ff; }
+
+/* 추천 동화 그림 (2026-12-12 시안): 쪽 위에 그림, 밤에는 어두운 테두리로 감싸 눈부심 줄이기 (화면 전체 밝기 필터는 안 씀) */
+.bp .art, .cover .coverart { margin: 12px 0 6px; border-radius: 18px; overflow: hidden; background: #f3e7c9; aspect-ratio: 4 / 3; box-shadow: 0 4px 14px rgba(60,40,90,.12); }
+.cover .coverart { max-width: 420px; margin: 0 auto 14px; }
+.bp .art img, .cover .coverart img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.night .bp .art, .night .cover .coverart { background: #1b2148; box-shadow: 0 0 0 6px #141a3d, 0 6px 18px rgba(0,0,0,.45); }
+
+/* 그림 있는 추천 동화 카드 (2026-12-12) */
+.bookcard.hasart { padding-top: 12px; }
+.bookcard .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; background: #f3e7c9; box-shadow: 0 3px 8px rgba(60,40,90,.15); }
+.bookcard .artflag { position: absolute; top: -10px; right: -6px; z-index: 2; background: #c2362e; color: #fff; font-family: "Jua", sans-serif; font-size: 15px; line-height: 1; padding: 8px 12px; border-radius: 999px; box-shadow: 0 3px 0 #8f241e; transform: rotate(4deg); }
+.night .bookcard .thumb { background: #1b2148; }
+.night .bookcard .artflag { background: #ffd27a; color: #2a1c3d; box-shadow: 0 3px 0 #b98a2c; }

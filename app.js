@@ -902,10 +902,19 @@ function shareBox(rec) {
 }
 
 // 완성된 동화를 책처럼 (완성 화면·책방 공용)
+// 그림 한 장: 읽는 쪽 근처만 받기(lazy), 못 받으면 그림 칸을 지우고 글만
+function artFig(src, alt, cls = "art") {
+  const f = el("figure", cls), img = document.createElement("img");
+  img.src = src; img.alt = alt; img.loading = "lazy"; img.decoding = "async";
+  img.addEventListener("error", () => f.remove());
+  f.append(img); return f;
+}
+
 function renderBook(rec, fresh, opt = {}) {
   const book = el("article", "book" + (rec.age === "0-2" ? " baby" : ""));
   const cover = el("header", "cover " + (AGE_CLS[rec.age] || "a35"));
-  cover.append(el("span", "bigpic", findPic(rec.title) || rec.pic || "📖"));
+  if (rec.cover_art) cover.append(artFig(rec.cover_art, `${rec.title} 표지 그림`, "coverart"));   // 추천 동화 그림 (2026-12-12 시안)
+  else cover.append(el("span", "bigpic", findPic(rec.title) || rec.pic || "📖"));
   cover.append(el("p", "tada", fresh ? (opt.quiet || night ? "오늘 이야기 끝" : "짜잔! 동화가 완성됐어요") : AGE_LABEL[rec.age] || ""));
   cover.append(el("h2", "", rec.title));
   cover.append(el("p", "by", `주인공 ${rec.hero}`));   // 결말 이름은 표지에 쓰지 않는다 — 어른용 해설 칸으로 (C-1-07)
@@ -930,6 +939,7 @@ function renderBook(rec, fresh, opt = {}) {
     bp.dataset.p = paperFor(i);
     if (p.goodnight) bp.classList.add("goodnight");
     bp.append(el("span", "no", p.goodnight ? "🌙" : `${i + 1}쪽`));
+    if (p.art) bp.append(artFig(p.art, p.art_alt || `${i + 1}쪽 그림`));   // 그림이 없는 쪽은 지금처럼 글만
     if (p.lead) bp.append(el("p", "lead", p.lead));
     bp.append(paragraphs(p.text, rec.age === "0-2" ? 1 : 2));
     if (p.follow) bp.append(el("p", "follow", p.follow));
@@ -1075,7 +1085,14 @@ async function loadShelf(append) {
   if (!total) box.append(el("p", "empty", shelf.src === "mine" ? "아직 내 책이 없어요. '동화 만들기'에서 한 권 만들어 볼까? 📖" : "찾는 책이 없어요."));
   items.forEach(r => {
     const c = el("button", "bookcard " + (AGE_CLS[r.age] || "a35"));
-    c.style.setProperty("--c", bookColor(r.title)); c.append(el("span", "pic", findPic(r.title) || r.pic || "📖"), el("b", "", r.title), el("span", "pv", (r.preview || "").replace(/\n/g, " ") + "…"));
+    c.style.setProperty("--c", bookColor(r.title));
+    if (r.cover_art) {   // 그림 있는 추천 동화: 표지 그림 + 눈에 띄는 띠 (2026-12-12 사용자 요청)
+      c.classList.add("hasart");
+      const th = document.createElement("img"); th.className = "thumb"; th.src = r.cover_art; th.alt = ""; th.loading = "lazy"; th.decoding = "async";
+      th.addEventListener("error", () => th.replaceWith(el("span", "pic", findPic(r.title) || r.pic || "📖")));
+      c.append(el("span", "artflag", "그림이 있어요!"), th);
+    } else c.append(el("span", "pic", findPic(r.title) || r.pic || "📖"));
+    c.append(el("b", "", r.title), el("span", "pv", (r.preview || "").replace(/\n/g, " ") + "…"));
     const ft = el("span", "ft"); ft.append(el("span", "badge", END_LABEL[r.ending_type] || ""), el("span", "badge", `${r.age}살`));
     c.append(ft);
     c.addEventListener("click", () => openBook(r));
