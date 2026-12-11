@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동화 나라</title>
+<meta name="description" content="아이가 고르는 대로 달라지는 잠자리 동화. 아이 이름으로 0~8세 나이에 맞게, 고르는 길마다 새 이야기가 되고 밤 화면과 '잘 자' 마무리로 편안하게 끝나요. 가입 없이 무료.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="동화 나라">
+<meta property="og:title" content="동화 나라 · 아이가 고르는 대로 달라지는 잠자리 동화">
+<meta property="og:description" content="아이 이름으로, 아이가 고르는 길마다 새로 달라지는 잠자리 동화. 가입 없이 무료, 아이 이름은 이 기기에만 저장돼요.">
+<meta property="og:image" content="icons/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="밤하늘과 책 그림 위에 '동화 나라, 아이가 고르는 대로 달라지는 새 잠자리 동화'">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  <span class="star s1">✦</span><span class="star s2">✧</span><span class="star s3">✦</span><span class="star s4">✧</span>
+</div>
+
+<header class="topnav">
+  <a class="brand" href="#" data-go="make"><span class="logo" aria-hidden="true">🌈</span> 동화 나라</a>
+  <nav>
+    <button id="nightBtn" class="tab moon" aria-label="밤 화면으로 바꾸기"><span aria-hidden="true">🌙</span><span class="sr">밤으로</span></button>
+    <button class="tab" data-go="make" aria-current="page"><span class="long">동화 </span>만들기</button>
+    <button class="tab" data-go="shelf"><span class="long">동화</span>책방</button>
+  </nav>
+</header>
+
+<main id="app">
+  <!-- 동화 만들기 -->
+  <section id="make" class="view">
+    <ol class="steps" aria-label="진행 단계">
+      <li data-step="1" class="on"><b>누구</b></li>
+      <li data-step="2"><b>이야기</b></li>
+      <li data-step="3"><b>읽기</b></li>
+      <li data-step="4"><b>완성</b></li>
+    </ol>
+
+    <div id="stepAge" class="step">
+      <p class="intro" id="intro">아이 이름으로, 고를 때마다 달라지는 잠자리 동화</p>
+      <h1 class="big">누구랑 읽을까?</h1>
+      <p class="sub" id="ageSub">하나를 콕 눌러 봐!</p>
+      <button id="lastBook" class="lastbook" hidden></button>
+      <div class="ages">
+        <button class="age a02" data-age="0-2"><span class="pic" aria-hidden="true">🍼</span><b>아기 첫 이야기</b><small>0~2살 · 엄마 아빠가 읽어 줘요</small><span class="mins">약 2분</span></button>
+        <button class="age a35" data-age="3-5"><span class="pic" aria-hidden="true">🧸</span><b>유아 동화</b><small>3~5살 · 같이 읽어요</small><span class="mins">약 6분</span></button>
+        <button class="age a68" data-age="6-8"><span class="pic" aria-hidden="true">🎒</span><b>어린이 동화</b><small>6~8살 · 혼자서도 읽어요</small><span class="mins">약 10분</span></button>
+      </div>
+      <p class="trust" id="trust">아이 이름은 이 기기에만 저장되고, 사진은 받지 않아요.</p>
+    </div>
+
+    <div id="stepPick" class="step" hidden>
+      <button class="back" data-back="age">◀ 다시 고를래</button>
+      <h1 class="big">어떤 이야기를 들어 볼까?</h1>
+      <div id="setupLine" class="setupline" hidden><span id="setupText"></span><button id="setupEdit" class="setupedit">바꾸기</button></div>
+      <div id="setup">
+      <div class="name-row">
+        <label for="hero">아이 이름</label>
+        <input id="hero" maxlength="8" placeholder="예: 하늘">
+        <label id="parentField">읽어 주는 사람
+          <select id="parent"><option>엄마</option><option>아빠</option><option>할머니</option><option>할아버지</option></select>
+        </label>
+      </div>
+      <div class="reader" role="radiogroup" aria-label="읽어 주기">
+        <span class="lbl">읽어 주기</span>
+        <button role="radio" data-reader="voice">목소리로 읽기</button>
+        <button role="radio" data-reader="parent">제가 읽을게요</button>
+        <button id="voiceBtn" class="voicebtn" hidden>목소리 바꾸기 ›</button>
+      </div>
+      </div>
+      <p id="readerHint" class="rhint" hidden>아기에겐 엄마 아빠 목소리가 제일 좋아요. 화면은 어른만 보며 읽어 주세요.</p>
+      <dialog id="voiceDlg" class="voicedlg" aria-labelledby="vTitle">
+        <section id="vPick">
+          <h2 id="vTitle">누구 목소리로 읽어 줄까요?</h2>
+          <div id="vCards" class="vcards" role="radiogroup" aria-label="읽어 주는 목소리"></div>
+          <p id="vMsg" class="vmsg" aria-live="polite"></p>
+          <div class="vrow"><button id="vClose" class="fun">닫기</button></div>
+        </section>
+        <section id="vRecView" hidden>
+          <h2 id="vRecTitle">새 목소리 녹음하기</h2>
+          <div class="vform">
+            <label>누구 목소리예요?
+              <select id="vName"><option>엄마</option><option>아빠</option><option>할머니</option><option>할아버지</option><option>이모</option><option>삼촌</option><option>언니</option><option>오빠</option><option>누나</option><option>형</option></select>
+            </label>
+            <label id="vPinLbl">비밀번호 숫자 4자리 (선택) <input id="vPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+          </div>
+          <p class="vstep"><b>아래 예시 문장을 녹음해 주세요.</b> 아이에게 동화를 읽어 주듯 천천히, 대사는 실감 나게, 마지막 “쉿…”은 속삭이듯이요.
+            녹음한 말투를 그대로 따라 하니, 읽어 주는 어투로 녹음할수록 동화처럼 들려요. 조용한 곳에서 20초쯤이면 돼요.</p>
+          <blockquote id="vText"></blockquote>
+          <label class="vagree"><input type="checkbox" id="vAgree"> 제 목소리예요 (다른 사람이면 본인 허락을 받았어요)</label>
+          <div class="vrow">
+            <button id="vRec" class="fun pink" disabled>● 녹음 시작</button>
+            <button id="vPlay" class="fun yellow" disabled>▶ 들어 보기</button>
+            <button id="vSave" class="fun purple" disabled>저장하고 올리기</button>
+          </div>
+          <p id="vRecMsg" class="vmsg" aria-live="polite"></p>
+          <p class="vnote">녹음은 이 컴퓨터에만 저장되고 밖으로 보내지 않아요. 올리면 목소리를 만드는 데 몇 분 걸릴 수 있고, 다 되면 알려 드려요.
+            비밀번호를 정하면 다시 녹음하거나 지울 때 물어봐요.</p>
+          <div class="vrow small"><button id="vBack">◀ 목소리 목록으로</button></div>
+        </section>
+      </dialog>
+      <div id="kitCards" class="kits"></div>
+      <div class="row">
+        <button id="reroll" class="fun yellow">다른 이야기 보여 줘</button>
+        <button id="surprise" class="fun pink">아무거나 깜짝!</button>
+      </div>
+    </div>
+
+    <div id="stepRead" class="step" hidden>
+      <div class="readbar">
+        <h1 id="storyTitle"></h1>
+      </div>
+      <article id="pages"></article>
+    </div>
+
+    <div id="stepDone" class="step" hidden></div>
+  </section>
+
+  <!-- 동화책방 -->
+  <section id="shelf" class="view" hidden>
+    <h1 class="big">동화책방</h1>
+    <p class="sub">다 만든 동화가 여기 꽂혀 있어요. 읽고 싶은 책을 콕!</p>
+    <div class="shelfTabs">
+      <button class="chip on" data-src="mine">내 책</button>
+      <button class="chip" data-src="all">모두의 책</button>
+    </div>
+    <div class="filters">
+      <div class="chips" id="ageFilter">
+        <button class="chip on" data-age="">모두</button><button class="chip" data-age="0-2">🍼 아기</button><button class="chip" data-age="3-5">🧸 유아</button><button class="chip" data-age="6-8">🎒 어린이</button>
+      </div>
+      <details class="grown">
+        <summary>어른용 찾기</summary>
+        <div class="chips" id="endFilter">
+          <button class="chip on" data-end="">모든 결말</button><button class="chip" data-end="happy">해피</button><button class="chip" data-end="meaning">의미</button><button class="chip" data-end="lesson">아쉬움</button><button class="chip" data-end="comfort">포근</button>
+        </div>
+        <input id="shelfSearch" placeholder="제목이나 주인공 이름으로 찾기">
+      </details>
+    </div>
+    <p class="meta" id="shelfInfo"></p>
+    <div id="books" class="books"></div>
+    <button id="more" class="fun wide" hidden>책 더 보기 ▼</button>
+    <div id="bookView" hidden></div>
+  </section>
+</main>
+<footer class="sitefoot">
+  <p><a href="privacy.html">개인정보 처리방침</a> · <a href="terms.html">이용약관</a> · <a href="mailto:CONTACT_EMAIL" id="contactLink">문의</a></p>
+  <p>아이 이름과 읽은 기록은 이 기기에만 저장돼요. <button type="button" id="clearDevice" class="linkbtn">이 기기 기록 지우기</button></p>
+</footer>
+<script type="module" src="app.js"></script>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

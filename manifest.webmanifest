@@ -1,0 +1,17 @@
+{
+  "name": "동화 나라",
+  "short_name": "동화 나라",
+  "description": "잠들기 전 한 편, 아이 이름으로 고르며 읽는 잠자리 동화",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141a3a",
+  "theme_color": "#141a3a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

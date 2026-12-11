@@ -1,0 +1,18 @@
+/* 처리방침·약관 페이지 (2026-12-11). 앱 글꼴을 따로 불러오지 않는다 */
+body { margin: 0; background: #fbf8ff; color: #3a2e4f; font: 17px/1.75 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.legal { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 28px; margin: 12px 0 8px; }
+h2 { font-size: 20px; margin: 32px 0 8px; }
+.lead { background: #fff; border: 1px solid #e6dcf7; border-radius: 12px; padding: 14px 16px; }
+.draft { background: #fff3c4; color: #4a3b00; border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; }
+th, td { border: 1px solid #e6dcf7; padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: #f4eeff; }
+a { color: #5a3fc0; }
+@media (prefers-color-scheme: dark) {
+  body { background: #141a3a; color: #eeeaff; }
+  .lead, table { background: #1d2450; border-color: #3a4380; }
+  th { background: #262e60; } th, td { border-color: #3a4380; }
+  a { color: #c9b8ff; }
+  .draft { background: #4a3b00; color: #fff3c4; }
+}
