@@ -460,40 +460,55 @@ function showStep(n) {
 }
 
 // ---------- 뒤로 가기 (2026-12-12 사용자 제보: 책 보다가 뒤로 가기 → 사이트를 떠나 404) ----------
-// 첫 화면(나이 고르기)이 아니면 방문 기록에 한 칸(guard)을 두고, 뒤로 가기를 누르면 앱 안에서 한 단계 뒤로.
+// 화면 깊이(0 첫 화면, 1 이야기 고르기·책 목록, 2 읽기·완성·책)만큼 방문 기록 칸을 둔다. 칸은 누를 때(클릭 처리 중)만 만든다:
+// 휴대폰 크롬·삼성 인터넷은 누르지 않고 만든 칸을 뒤로 가기에서 건너뛰어 사이트를 떠난다 (갤럭시 제보, 2026-12-12).
 let unguarding = false, guardT;
-function isRoot() { return !$("make").hidden && !$("stepAge").hidden; }
+function level() {
+  if (!$("shelf").hidden) return $("bookView").hidden ? 1 : 2;
+  if (!$("stepAge").hidden) return 0;
+  return !$("stepPick").hidden ? 1 : 2;
+}
+function stLv() { return (history.state && history.state.lv) || 0; }
 function guard() { clearTimeout(guardT); guardT = setTimeout(syncGuard, 0); }   // 화면 전환이 다 끝난 뒤 한 번만
 function syncGuard() {
   if (unguarding) return;
-  const on = !!(history.state && history.state.dn);
-  if (!isRoot() && !on) history.pushState({ dn: 1 }, "");
-  else if (isRoot() && on) { unguarding = true; history.back(); }   // 앱 안에서 첫 화면으로 왔으면 남은 칸을 치운다
+  const L = level(), cur = stLv();
+  if (L > cur) history.pushState({ lv: L }, "");
+  else if (L < cur) { unguarding = true; history.back(); }   // 앱 안 버튼으로 얕은 화면에 왔으면 남은 칸을 한 칸씩 치운다
 }
-function appBack() {
-  if ($("voiceDlg").open) { $("voiceDlg").close(); return; }
+function goLevel(t) {   // 뒤로 가기: 깊이 t 화면으로
   if (!$("shelf").hidden) {
-    if (!$("bookView").hidden) { stopSpeaking(); openShelf(); }
-    else { showView("make"); showStep(1); }
+    if (t >= 1 && !$("bookView").hidden) { stopSpeaking(); openShelf(); }
+    else if (t === 0) { showView("make"); showStep(1); }
     return;
   }
-  if (!$("stepRead").hidden) { if (confirm("읽던 이야기를 그만두고 이야기 고르기로 갈까요?")) showStep(2); return; }
-  if (!$("stepDone").hidden || !$("stepPick").hidden) showStep(1);
+  if (!$("stepRead").hidden) {
+    if (confirm("읽던 이야기를 그만두고 이야기 고르기로 갈까요?")) showStep(t >= 1 ? 2 : 1);
+    return;
+  }
+  if (!$("stepDone").hidden || (!$("stepPick").hidden && t === 0)) showStep(1);
 }
 window.addEventListener("popstate", () => {
-  if (unguarding) { unguarding = false; return; }
-  if (history.state && history.state.dn) return;   // 앞으로 가기로 guard 칸에 온 것
-  appBack(); guard();
+  if (unguarding) { unguarding = false; syncGuard(); return; }
+  if ($("voiceDlg").open) $("voiceDlg").close();
+  const t = stLv();
+  if (level() > t) goLevel(t);
+  guard();   // 읽기 그만두기를 취소한 경우만 칸을 다시 만든다
 });
 
 async function init() {
-  if (history.state && history.state.dn) history.replaceState(null, "");   // 새로고침하면 첫 화면부터
+  if (history.state && (history.state.dn || history.state.lv)) history.replaceState(null, "");   // 새로고침하면 첫 화면부터
   lib = await (await fetch(CONFIG.library, { cache: DEV ? "no-store" : "default" })).json();
   if (!DEV) {
     // 모두의 책: 공개 여부 미정 → 공개용에선 대신 '추천 동화'(미리 만든 나이별 30편, 2026-12-12)
     const allTab = document.querySelector('.shelfTabs [data-src="all"]');
     if (allTab) { allTab.dataset.src = "pick"; allTab.textContent = "추천 동화"; }
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator) {
+      // 새 버전이 깔리면 첫 화면에 있을 때 한 번 새로 고침 (휴대폰이 옛 화면을 계속 쓰던 문제, 2026-12-12)
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && level() === 0) location.reload(); });
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   }
   engine = new StoryEngine(lib, loadJSON(HKEY, emptyHistory()));
   applyNight(); applyReader(); initVoice();
