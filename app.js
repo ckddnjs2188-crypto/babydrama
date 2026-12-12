@@ -445,6 +445,7 @@ function showView(v) {
   document.querySelectorAll(".tab").forEach(t => t.toggleAttribute("aria-current", t.dataset.go === v));
   if (v === "shelf") openShelf();
   window.scrollTo({ top: 0 });
+  guard();
 }
 function showStep(n) {
   if (n !== 3) autoOff();
@@ -455,9 +456,38 @@ function showStep(n) {
   document.querySelectorAll(".steps li").forEach(li => { const k = +li.dataset.step; li.className = k === n ? "on" : k < n ? "done" : ""; });
   document.querySelector(".steps").hidden = n >= 3;   // 읽기·완성 화면에선 쪽 표시 하나만 남긴다
   window.scrollTo({ top: 0 });
+  guard();
 }
 
+// ---------- 뒤로 가기 (2026-12-12 사용자 제보: 책 보다가 뒤로 가기 → 사이트를 떠나 404) ----------
+// 첫 화면(나이 고르기)이 아니면 방문 기록에 한 칸(guard)을 두고, 뒤로 가기를 누르면 앱 안에서 한 단계 뒤로.
+let unguarding = false, guardT;
+function isRoot() { return !$("make").hidden && !$("stepAge").hidden; }
+function guard() { clearTimeout(guardT); guardT = setTimeout(syncGuard, 0); }   // 화면 전환이 다 끝난 뒤 한 번만
+function syncGuard() {
+  if (unguarding) return;
+  const on = !!(history.state && history.state.dn);
+  if (!isRoot() && !on) history.pushState({ dn: 1 }, "");
+  else if (isRoot() && on) { unguarding = true; history.back(); }   // 앱 안에서 첫 화면으로 왔으면 남은 칸을 치운다
+}
+function appBack() {
+  if ($("voiceDlg").open) { $("voiceDlg").close(); return; }
+  if (!$("shelf").hidden) {
+    if (!$("bookView").hidden) { stopSpeaking(); openShelf(); }
+    else { showView("make"); showStep(1); }
+    return;
+  }
+  if (!$("stepRead").hidden) { if (confirm("읽던 이야기를 그만두고 이야기 고르기로 갈까요?")) showStep(2); return; }
+  if (!$("stepDone").hidden || !$("stepPick").hidden) showStep(1);
+}
+window.addEventListener("popstate", () => {
+  if (unguarding) { unguarding = false; return; }
+  if (history.state && history.state.dn) return;   // 앞으로 가기로 guard 칸에 온 것
+  appBack(); guard();
+});
+
 async function init() {
+  if (history.state && history.state.dn) history.replaceState(null, "");   // 새로고침하면 첫 화면부터
   lib = await (await fetch(CONFIG.library, { cache: DEV ? "no-store" : "default" })).json();
   if (!DEV) {
     // 모두의 책: 공개 여부 미정 → 공개용에선 대신 '추천 동화'(미리 만든 나이별 30편, 2026-12-12)
@@ -1055,6 +1085,7 @@ function setShelfList(show) {
   if (!show) $("pickNote").hidden = true;
   document.querySelector("#shelf .filters").hidden = !show; document.querySelector(".shelfTabs").hidden = !show;
   $("bookView").hidden = show;
+  guard();
 }
 function openShelf() { shelf.page = 1; setShelfList(true); loadShelf(false); }
 async function loadShelf(append) {
